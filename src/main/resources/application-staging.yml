@@ -1,0 +1,85 @@
+spring:
+  application:
+    name: smart-learning-system
+  
+  datasource:
+    url: ${DATABASE_URL:jdbc:mysql://localhost:3306/smart_learning_staging?useSSL=true&serverTimezone=UTC}
+    username: ${DATABASE_USERNAME:root}
+    password: ${DATABASE_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+  
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+  
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+    baseline-version: 0
+  
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /api
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-stacktrace: on-param
+    include-exception: true
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: 86400000
+
+logging:
+  level:
+    root: INFO
+    com.smartlearning: DEBUG
+    org.springframework.security: INFO
+    org.springframework.web: INFO
+  file:
+    name: logs/smart-learning-staging.log
+    max-size: 10MB
+    max-history: 7
+
+app:
+  upload:
+    dir: ${UPLOAD_DIR:uploads/images}
+  storage:
+    type: ${STORAGE_TYPE:local}
+
+# SpringDoc OpenAPI (Swagger) Configuration - Enabled for staging
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operationsSorter: method
+    tagsSorter: alpha
+
+# Actuator endpoints for monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,loggers
+  endpoint:
+    health:
+      show-details: always
